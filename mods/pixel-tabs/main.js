@@ -1,3 +1,7 @@
+// Pixel Studio: modified from the `tabs` mod shipped with Herdr 0.1.18 (Apache License 2.0).
+// Changed: `props.part` "tabs" draws only the tabs and "controls" only the +, Files/Changes and window buttons;
+// the controls copy sizes its own block (`props.block`) to fit.
+
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings, props } from "herdr";
