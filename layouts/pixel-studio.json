@@ -112,6 +112,19 @@
               "window_drag": true
             },
             {
+              "id": "claude-agents-toggle",
+              "type": "block",
+              "content": {
+                "mod": "claude-agents",
+                "props": {
+                  "role": "toggle"
+                }
+              },
+              "size": {
+                "px": 104
+              }
+            },
+            {
               "id": "skillshare-toggle",
               "type": "block",
               "content": {
@@ -210,20 +223,49 @@
               ]
             },
             {
-              "id": "skillshare-panel",
+              "id": "side-panels",
               "type": "column",
               "size": {
                 "px": 400
               },
               "min": 380,
               "max": 720,
+              "gap": 8,
               "children": [
                 {
-                  "id": "skillshare",
-                  "type": "block",
-                  "content": {
-                    "mod": "skillshare"
-                  }
+                  "id": "claude-agents-panel",
+                  "type": "column",
+                  "size": {
+                    "weight": 1
+                  },
+                  "hidden": true,
+                  "children": [
+                    {
+                      "id": "claude-agents",
+                      "type": "block",
+                      "content": {
+                        "mod": "claude-agents"
+                      }
+                    }
+                  ],
+                  "min": 160
+                },
+                {
+                  "id": "skillshare-panel",
+                  "type": "column",
+                  "size": {
+                    "weight": 1
+                  },
+                  "children": [
+                    {
+                      "id": "skillshare",
+                      "type": "block",
+                      "content": {
+                        "mod": "skillshare"
+                      }
+                    }
+                  ],
+                  "min": 160
                 }
               ]
             }

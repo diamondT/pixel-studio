@@ -2,7 +2,7 @@
 
 Cozy Pixel's simple window with Pixel HQ's animated office in the sidebar and the skillshare panel on the right.
 The spaces list is Cozy Pixel's pixel-font list grouped by machine. Under it, the shown space's agents sit at desks in a living night office: pets type, wave, cheer and nap.
-The right side shows which skills, agents, MCP servers, plugins, hooks and extras need a sync.
+The right side shows which skills, agents, MCP servers, plugins, hooks and extras need a sync, and on request the focused Claude Code session's subagents.
 The theme is Cozy Pixel's navy with an orange accent.
 
 ![Pixel Studio](preview.png)
@@ -19,10 +19,16 @@ Left to right:
     - Below it, the office: a back wall with two windows (the sky follows the time of day, and each building is a space), a clock, an LED board, a water cooler, a server rack and a desk with a monitor. Then a tiled floor with one desk per agent of the shown space.
   - Footer (69px, shipped `workspace-chrome`: Settings, Add machine).
 - **Work column**:
-  - A 42px tab row: the tabs (`pixel-tabs`), the skillshare toggle (96px), then the controls: the `+` menu, the Files/Changes buttons when enabled, and the window buttons (Linux and Windows only). The controls block sizes itself to fit (123px with `+` and the three window buttons).
+  - A 42px tab row: the tabs (`pixel-tabs`), the Claude agents toggle (104px: `✻ agents` and a `N` badge in `#fab387` while subagents work), the skillshare toggle (96px), then the controls: the `+` menu, the Files/Changes buttons when enabled, and the window buttons (Linux and Windows only). The controls block sizes itself to fit (123px with `+` and the three window buttons).
   - Panes as cards: radius 10, gap 8, a 1px `border` with an `accent` focus border, and the shipped `pane` header (30px).
+  - The side column (400px, 380–720, gap 8) on the right: the Claude agents panel above the skillshare panel. Each is toggled on its own; with both shown they split the height in half (weight 1 each, at least 160px), with one shown it takes the whole column.
+  - The Claude agents panel (hidden until toggled; `claude-agents`), a `chrome` card with radius 10:
+    - A 41px header: `▒▒ AGENTS` in Departure Mono, then the counts that aren't zero (`N WORKING` `#fab387`, `N WAITING` `#b4befe`, `N DONE` `#a6e3a1`, `N FAILED` `#f38ba8`, `N STOPPED` `#f9e2af`).
+    - A 30px line naming the Claude terminal: `✻`, its space / tab, its address.
+    - A card per live subagent (border in the agent's colour, children indented 12px with `↳`): `TYPE · description` and `● working`, `└ ` latest tool call, then effort cells, model, tools, requests, context and output tokens, elapsed time.
+    - `N running · M total` (and `N forks · R req`), then one row per subagent: status mark, `i: description`, a 6px bar and the elapsed clock.
   - Files/Changes panel (368px, hidden until opened from the tab bar).
-  - The skillshare panel (400px, 380–720).
+  - The skillshare panel (shown by default).
   - A 28px status bar (shipped `workspace-status`).
 
 **Theme `pixel-studio`** (a copy of Cozy Pixel's `pixel`):
@@ -43,14 +49,15 @@ Left to right:
   - Clicking a building selects its space. The clock or plant opens TODAY, the rack opens SERVER RACK, and the water cooler settles every done agent.
 - **Header:** the bell opens the needs-you list, and the sort icon picks Priority or Grouped.
 - **Spaces list:** as in Cozy Pixel (click, drag to reorder, right-click menu, `+` per machine, fold a machine).
+- **Claude agents:** the panel follows the focused terminal while it runs Claude Code; focus elsewhere (a shell, a mod) and it keeps the last Claude terminal shown, else the first Claude agent of the shown space. Each subagent keeps the colour Claude Code gave it (catppuccin mocha). A bar fills with the agent's todos or tasks done; a working agent with none sweeps a 20% segment back and forth (`.loop("left")`, 2.6 s); done is full, failed and stopped stop where they were in red and yellow. Clocks tick once a second only while an agent works and the panel shows. Clicking the terminal line focuses that terminal. Notes instead of agents: `Focus a Claude Code terminal…`, `No agents yet.`, `Session ended.`, or that a remote Claude isn't shown.
 - **skillshare:** as in Herdr + skillshare. The toggle and the panel's × run `layout.toggle` / `layout.hide {id: "skillshare-panel"}`, and the panel follows the shown space.
 
 ## Built from
 
 - `layouts/pixel-studio.json`: Cozy Pixel's tree, with these changes:
   - The agents block uses `studio-office`.
-  - The tab bar becomes the row `tabs-row` = [`tabs` (`pixel-tabs`, `{part: "tabs"}`), `skillshare-toggle` (`skillshare`, `{role: "toggle"}`), `tab-controls` (`pixel-tabs`, `{part: "controls", block: "tab-controls"}`)].
-  - `work-body` gains the column `skillshare-panel` holding the `skillshare` block.
+  - The tab bar becomes the row `tabs-row` = [`tabs` (`pixel-tabs`, `{part: "tabs"}`), `claude-agents-toggle` (`claude-agents`, `{role: "toggle"}`), `skillshare-toggle` (`skillshare`, `{role: "toggle"}`), `tab-controls` (`pixel-tabs`, `{part: "controls", block: "tab-controls"}`)].
+  - `work-body` gains the column `side-panels` (400px, 380–720, gap 8) as its last child, holding the column `claude-agents-panel` (`"hidden": true`, the `claude-agents` block) above the column `skillshare-panel` (the `skillshare` block), each `{"weight": 1}` with `min` 160.
   - Root `"theme": "pixel-studio"`, `"preview": "layouts/pixel-studio.svg"`.
 - `themes/pixel-studio.json`: Cozy Pixel's theme, unchanged.
 - `mods/pixel-spaces`: Cozy Pixel's spaces list, unchanged. Its `fonts/` folder brings Departure Mono, which `studio-office` uses too.
@@ -61,6 +68,7 @@ Left to right:
   - The hire and figures buttons are gone from the header. The `studio-office.hire` and `studio-office.needsYou` commands still work.
   - The Pixel HQ updater (`updater.js`, `version.json`, the update and changelog commands) is removed.
   - The startup setup calls that write into other tools' configs (`setupClaude`, `setupCodex`, `setupOpenCode`, `setupOpenCodeHp`, `setupAntigravity`, `setupHermes`) stay commented out, as in this machine's install.
+- `mods/claude-agents`: Claude Code's subagents for the focused Claude terminal. The Claude Code mod `agents-panel` (claude-mods, 0.20261130.1 or later) writes one JSON snapshot per Herdr terminal (`HC_TERMINAL_ID`) to `$XDG_STATE_HOME/claude-agents-panel/<terminal>.json` (default `~/.local/state/…`): `{version: 1, terminal, sessionId, cwd, ended, runs, others}`, each run as that mod keeps it (`id`, `parentId`, `type`, `description`, `color`, `model`, `effort`, `status`, `startedAt`, `endedAt`, `toolUses`, `lastTool`, `steps`, `requests`, `contextTokens`, `outputTokens`). The panel `watchFolder`s that folder, picks the terminal (`focused()`, `agents()`), and removes the files of terminals `terminals()` no longer lists. `model.js` holds the pure formatting, ported from the Claude side's `agents.ts`. The toggle reads the working count from `shared("claude-agents.running")`.
 - Shipped mods it uses: `workspace-chrome`, `pane`, `files`, `changes`, `workspace-status`.
 
 ## Watch out
@@ -69,18 +77,23 @@ Left to right:
   - `sidebar`: rail folding in the office and spaces mods.
   - `panel` / `panel-body`: Files and Changes.
   - `skillshare-panel`: the toggle.
+  - `claude-agents-panel`: the Claude agents toggle.
+  - Keep both toggled columns inside `side-panels` with equal weights, so two open panels share the height and one fills it.
+  - A column whose children are all hidden keeps its width, so the `claude-agents` toggle copy (always on screen) runs `layout.hide {id: "side-panels"}` once both panels are hidden and `layout.show` when either comes back, whichever control changed them (either toggle, skillshare's ×). It does this from a `cx.spawn` in `render`, never in `render` itself.
   - Keep the skillshare panel out of the `panel` stack: the tabs mod restores that stack per space.
 - **Tab controls:** the shipped `tabs` always draws `+`, Files/Changes and the window buttons at its own right end, hence the `pixel-tabs` clone. Keep `props.block` equal to the controls block's `id`, or it can't size itself.
 - **Updater removed:** never copy `updater.js` back into `studio-office`. It downloads Pixel HQ into `mods/company-*` and `layouts/pixel-hq.json`.
 - **Vitals:** with the setup calls off, HP/SP bars and the paper pile appear only for agents something else already labels (`claude.context`, `agent.context`).
 - **Boombox:** the office still shows it only while Pixel HQ's `company-music` plays. Without that mod it never appears.
 - **Font:** Departure Mono loads at start. Restart Herdr once after installing, or the headers fall back to the default font.
+- **Claude agents needs the Claude side:** without `agents-panel` 0.20261130.1+ in Claude Code, the panel only says `No agents yet.` With `mods/claude-agents` installed, that Claude mod stops opening its own in-terminal pane on spawn (`/agents-panel` still opens it). Only this computer's Claude sessions show: a remote one writes its file on its own machine. The toggle's badge counts only after the panel has shown once since Herdr started (a hidden block's mod starts when first shown).
 - **Installing elsewhere:** if `skillshare` is already installed, keep that copy (and update it with `skillshare plugin update` if Skillshare manages it) rather than overwriting it.
 
 ## Done when
 
-- `herdr-app check` passes for `mods/pixel-spaces`, `mods/studio-office` and `mods/skillshare`.
+- `herdr-app check` passes for `mods/pixel-spaces`, `mods/studio-office`, `mods/skillshare` and `mods/claude-agents`.
 - `herdr-app do layout.switch --name pixel-studio` shows the navy window with no `pixel-studio.error`, and the office header reads `▒▒ AGENTS`.
 - No "ENGINEERING FLOOR" plaque or "Find staff" field shows, and no "Pixel HQ update available" toast comes from this layout.
 - An agent in the shown space sits at a desk; starting a task makes it type, and `N BUSY` counts it.
 - The skillshare toggle shows and hides the right panel. It sits right of the tabs and left of `+`; on Linux and Windows the window buttons stay at the tab row's right end.
+- The Claude agents toggle shows and hides its panel. With the skillshare panel open too, the two stack in the right column at half height each; closing either gives the other the full height, and closing both gives the panes the full width. With a Claude Code session focused, a subagent it spawns gets a card and a bar within a second, its latest tool call updates, and its bar fills when it finishes.
