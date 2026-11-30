@@ -1,7 +1,7 @@
 # Credits and notices
 
 Pixel Studio
-Copyright 2026 Thomas Diamantis
+Copyright 2026 diamondT
 
 Licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)), except where a part below says otherwise.
 
