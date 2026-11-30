@@ -28,7 +28,11 @@ Left to right:
     - A card per live subagent (border in the agent's colour, children indented 12px with `↳`): `TYPE · description` and `● working`, `└ ` latest tool call, then effort cells, model, tools, requests, context and output tokens, elapsed time.
     - `N running · M total` (and `N forks · R req`), then one row per subagent: status mark, `i: description`, a 6px bar and the elapsed clock.
   - Files/Changes panel (368px, hidden until opened from the tab bar).
-  - The skillshare panel (shown by default).
+  - The skillshare panel (shown by default; `pixel-skillshare`), a `chrome` card with radius 10 in the same pixel style:
+    - A 41px header: `▒▒ SKILLSHARE` in Departure Mono 12px `dim`, then on the right the place (`project · machine`, truncating first), `V<skillshare version>` and a 26px ×.
+    - The view tabs `OVERVIEW` `LIBRARY` `MACHINES` (and the Library's kind tabs, `SKILLS N`…) in Departure Mono, `dim`, the shown one `foreground` with a 2px `accent` underline.
+    - Group headers (`▒ WAITING TO SYNC · N`, `▒ UPDATE AVAILABLE · N`…) in Departure Mono 11px in the group's colour, item, source and machine names in Departure Mono 13px, and square 8px state dots.
+    - The Overview's headline and the sync map's counts and labels in Departure Mono; the map's count strip, the Machines cards and the Library's filter box on `surface`. Buttons and the dialogs keep the stock skillshare look.
   - A 28px status bar (shipped `workspace-status`).
 
 **Theme `pixel-studio`** (a copy of Cozy Pixel's `pixel`):
@@ -50,18 +54,22 @@ Left to right:
 - **Header:** the bell opens the needs-you list, and the sort icon picks Priority or Grouped.
 - **Spaces list:** as in Cozy Pixel (click, drag to reorder, right-click menu, `+` per machine, fold a machine).
 - **Claude agents:** the panel follows the focused terminal while it runs Claude Code; focus elsewhere (a shell, a mod) and it keeps the last Claude terminal shown, else the first Claude agent of the shown space. Each subagent keeps the colour Claude Code gave it (catppuccin mocha). A bar fills with the agent's todos or tasks done; a working agent with none sweeps a 20% segment back and forth (`.loop("left")`, 2.6 s); done is full, failed and stopped stop where they were in red and yellow. Clocks tick once a second only while an agent works and the panel shows. Clicking the terminal line focuses that terminal. Notes instead of agents: `Focus a Claude Code terminal…`, `No agents yet.`, `Session ended.`, or that a remote Claude isn't shown.
-- **skillshare:** as in Herdr + skillshare. The toggle and the panel's × run `layout.toggle` / `layout.hide {id: "skillshare-panel"}`, and the panel follows the shown space.
+- **skillshare:** as in Herdr + skillshare, without the `Update panel` button. The toggle and the panel's × run `layout.toggle` / `layout.hide {id: "skillshare-panel"}`, and the panel follows the shown space.
 
 ## Built from
 
 - `layouts/pixel-studio.json`: Cozy Pixel's tree, with these changes:
   - The agents block uses `studio-office`.
-  - The tab bar becomes the row `tabs-row` = [`tabs` (`pixel-tabs`, `{part: "tabs"}`), `claude-agents-toggle` (`claude-agents`, `{role: "toggle"}`), `skillshare-toggle` (`skillshare`, `{role: "toggle"}`), `tab-controls` (`pixel-tabs`, `{part: "controls", block: "tab-controls"}`)].
-  - `work-body` gains the column `side-panels` (400px, 380–720, gap 8) as its last child, holding the column `claude-agents-panel` (`"hidden": true`, the `claude-agents` block) above the column `skillshare-panel` (the `skillshare` block), each `{"weight": 1}` with `min` 160.
+  - The tab bar becomes the row `tabs-row` = [`tabs` (`pixel-tabs`, `{part: "tabs"}`), `claude-agents-toggle` (`claude-agents`, `{role: "toggle"}`), `skillshare-toggle` (`pixel-skillshare`, `{role: "toggle"}`), `tab-controls` (`pixel-tabs`, `{part: "controls", block: "tab-controls"}`)].
+  - `work-body` gains the column `side-panels` (400px, 380–720, gap 8) as its last child, holding the column `claude-agents-panel` (`"hidden": true`, the `claude-agents` block) above the column `skillshare-panel` (the `skillshare` block, mod `pixel-skillshare`), each `{"weight": 1}` with `min` 160.
   - Root `"theme": "pixel-studio"`, `"preview": "layouts/pixel-studio.svg"`.
 - `themes/pixel-studio.json`: Cozy Pixel's theme, unchanged.
 - `mods/pixel-spaces`: Cozy Pixel's spaces list, unchanged. Its `fonts/` folder brings Departure Mono, which `studio-office` uses too.
-- `mods/skillshare`: the skillshare panel (0.34.2) with slower timers: the main poll (`POLL` in `main.js`) runs every 300 s instead of 20 s, the Machines tab poll (`MACHINES_POLL`) every 300 s instead of 60 s, and the release check (`RELEASE_EVERY`) once a day instead of hourly. Updating the panel replaces its files and brings back the shipped intervals.
+- `mods/pixel-skillshare`: a `mod.clone` of the skillshare panel (0.34.2), with these changes:
+  - Slower timers: the main poll (`POLL` in `main.js`) runs every 300 s instead of 20 s, and the Machines tab poll (`MACHINES_POLL`) every 300 s instead of 60 s.
+  - The panel's self-update is gone: no release check and no `Update panel` button (it installs into `mods/skillshare`, not the clone). Updating skillshare itself on a machine (the Machines tab) still works.
+  - The pixel look above: a `PIXEL` font constant, `tab()` gains `{pixel: true}` (uppercase Departure Mono, `accent` underline), the panel's root is on `chrome` (so the sync map's lane mask is `chrome` too) and `dot()` draws squares. Only the panel's own parts change; the dialogs keep the stock look.
+  - It keeps the stock panel's `shared()` keys (recent sources, per-machine locks), so the two copies agree when you switch layouts.
 - `mods/pixel-tabs`: a `mod.clone` of the shipped `tabs` (0.1.18) with one change: `props.part` `"tabs"` draws only the tabs and `"controls"` draws the `+` menu, Files/Changes and the window buttons, so the skillshare toggle can sit between the two. The controls copy measures its buttons and runs `layout.resize` on its own block (`props.block`) to fit; only the tabs copy remembers the Files/Changes panel per space.
 - `mods/studio-office`: a `mod.clone` of Pixel HQ's `company-agents` (1.8.7), with these changes:
   - The "ENGINEERING FLOOR" plaque and the "Find staff" field are replaced by the pixel header above.
@@ -87,13 +95,13 @@ Left to right:
 - **Boombox:** the office still shows it only while Pixel HQ's `company-music` plays. Without that mod it never appears.
 - **Font:** Departure Mono loads at start. Restart Herdr once after installing, or the headers fall back to the default font.
 - **Claude agents needs the Claude side:** without `agents-panel` 0.20261130.1+ in Claude Code, the panel only says `No agents yet.` With `mods/claude-agents` installed, that Claude mod stops opening its own in-terminal pane on spawn (`/agents-panel` still opens it). Only this computer's Claude sessions show: a remote one writes its file on its own machine. The toggle's badge counts only after the panel has shown once since Herdr started (a hidden block's mod starts when first shown).
-- **Installing elsewhere:** if `skillshare` is already installed, keep that copy (and update it with `skillshare plugin update` if Skillshare manages it) rather than overwriting it.
+- **skillshare is a clone:** `pixel-skillshare` never updates itself, and a `skillshare` installed for another layout (Herdr + skillshare) is left alone. To pick up a newer skillshare panel, clone it again (`mod.clone {name: "skillshare", as: "pixel-skillshare"}`) and redo the changes above.
 
 ## Done when
 
-- `herdr-app check` passes for `mods/pixel-spaces`, `mods/studio-office`, `mods/skillshare` and `mods/claude-agents`.
+- `herdr-app check` passes for `mods/pixel-spaces`, `mods/studio-office`, `mods/pixel-skillshare` and `mods/claude-agents`.
 - `herdr-app do layout.switch --name pixel-studio` shows the navy window with no `pixel-studio.error`, and the office header reads `▒▒ AGENTS`.
 - No "ENGINEERING FLOOR" plaque or "Find staff" field shows, and no "Pixel HQ update available" toast comes from this layout.
 - An agent in the shown space sits at a desk; starting a task makes it type, and `N BUSY` counts it.
-- The skillshare toggle shows and hides the right panel. It sits right of the tabs and left of `+`; on Linux and Windows the window buttons stay at the tab row's right end.
+- The skillshare panel's header reads `▒▒ SKILLSHARE` in the same type as `▒▒ AGENTS`, with no `Update panel` button. The skillshare toggle shows and hides the right panel. It sits right of the tabs and left of `+`; on Linux and Windows the window buttons stay at the tab row's right end.
 - The Claude agents toggle shows and hides its panel. With the skillshare panel open too, the two stack in the right column at half height each; closing either gives the other the full height, and closing both gives the panes the full width. With a Claude Code session focused, a subagent it spawns gets a card and a bar within a second, its latest tool call updates, and its bar fills when it finishes.

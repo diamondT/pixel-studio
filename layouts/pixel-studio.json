@@ -128,7 +128,7 @@
               "id": "skillshare-toggle",
               "type": "block",
               "content": {
-                "mod": "skillshare",
+                "mod": "pixel-skillshare",
                 "props": {
                   "role": "toggle"
                 }
@@ -261,7 +261,7 @@
                       "id": "skillshare",
                       "type": "block",
                       "content": {
-                        "mod": "skillshare"
+                        "mod": "pixel-skillshare"
                       }
                     }
                   ],
