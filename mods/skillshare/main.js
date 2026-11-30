@@ -24,7 +24,7 @@ const PANEL = "skillshare-panel"; // the layout node the toggle shows and hides;
 const RECENT = "skillshare.recent.v1"; // install sources, newest first
 const IN_SYNC_VIEW = "skillshare.inSyncView.v1"; // "list", or unset for In sync skills/agents grouped by source
 const UPDATING = "skillshare.panelUpdate.v1"; // { to, at } while the panel replaces its own files, for the build that loads after
-const POLL = 20000, CHECK_EVERY = 10 * 60 * 1000, RELEASE_EVERY = 60 * 60 * 1000, MACHINES_POLL = 60000, NOTICE_MS = 4000, PROBLEM_MS = 8000;
+const POLL = 300 * 1000, CHECK_EVERY = 10 * 60 * 1000, RELEASE_EVERY = 24 * 60 * 60 * 1000, MACHINES_POLL = 300 * 1000, NOTICE_MS = 4000, PROBLEM_MS = 8000;
 // Every notice leaves by itself; a problem stays twice as long so it can be read.
 const expired = (n) => Date.now() - n.at > (n.kind === "warn" || n.kind === "error" ? PROBLEM_MS : NOTICE_MS);
 const PATHS = 'PATH="$HOME/.local/bin:$HOME/go/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; export PATH';

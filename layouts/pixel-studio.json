@@ -98,27 +98,44 @@
           "resizable": false,
           "children": [
             {
+              "id": "tabs",
+              "type": "block",
+              "content": {
+                "mod": "pixel-tabs",
+                "props": {
+                  "part": "tabs"
+                }
+              },
+              "size": {
+                "weight": 1
+              },
+              "window_drag": true
+            },
+            {
               "id": "skillshare-toggle",
               "type": "block",
               "content": {
                 "mod": "skillshare",
                 "props": {
-                  "role": "toggle",
-                  "side": "left"
+                  "role": "toggle"
                 }
               },
               "size": {
-                "px": 118
+                "px": 96
               }
             },
             {
-              "id": "tabs",
+              "id": "tab-controls",
               "type": "block",
               "content": {
-                "mod": "tabs"
+                "mod": "pixel-tabs",
+                "props": {
+                  "part": "controls",
+                  "block": "tab-controls"
+                }
               },
               "size": {
-                "weight": 1
+                "px": 123
               },
               "window_drag": true
             }
