@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Office",
+  "cloned_from": {
+    "name": "company-agents",
+    "version": "0.1.18"
+  }
+}
