@@ -1,5 +1,10 @@
 # Credits and notices
 
+Pixel Studio
+Copyright 2026 Thomas Diamantis
+
+Licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)), except where a part below says otherwise.
+
 Pixel Studio is a Herdr layout put together from three other projects, plus Herdr's own shipped mods.
 Each borrowed part keeps its original license; the full texts are in [`licenses/`](licenses/).
 
@@ -63,4 +68,4 @@ SIL Open Font License, Version 1.1 ([`mods/pixel-spaces/fonts/LICENSE-DepartureM
 
 ## Pixel Studio's own parts
 
-`mods/claude-agents/` (and its port of `agents.ts` from [claude-mods](https://github.com/diamondT/claude-mods)), the changes to the borrowed parts, `RECIPE.md`, `layouts/pixel-studio.svg` and `preview.png` are new in this project.
+`mods/claude-agents/` (and its port of `agents.ts` from [claude-mods](https://github.com/diamondT/claude-mods)), the changes to the borrowed parts, `RECIPE.md`, `layouts/pixel-studio.svg` and `preview.png` are new in this project and licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE)).
