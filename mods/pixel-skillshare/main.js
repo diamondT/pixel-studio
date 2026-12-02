@@ -2,7 +2,7 @@
 // what needs an update or a sync, install from a URL, and git sync of the source both ways.
 // Roles (props.role): the panel (default); "toggle", the tab-bar button that shows or hides the
 // layout's "skillshare-panel" node; dialogs: "install", "uninstall", "audit", "source",
-// "syncboth", "conflict", "upgrade", "panelupdate", "text", "hook", "able". Dialogs hand long work to the panel through
+// "syncboth", "conflict", "upgrade", "update", "panelupdate", "text", "hook", "able". Dialogs hand long work to the panel through
 // channel.js, because an overlay's tasks end when it closes. Install is the exception: its dialog
 // shows each step and takes the machine's lock itself, and the install runs detached, so closing
 // the dialog does not stop it.
@@ -665,7 +665,7 @@ export default class Skillshare extends View {
   row(t, item, showScope, ctx) {
     const color = needsLook(item) || item.diagnostic ? t.blocked : { update: t.accent, sync: t.blocked, missing: t.ansi1, ok: t.ansi2, off: t.muted }[item.state] ?? t.muted;
     const update = item.state === "update" && !item.doing && (item.kind === "skills" || item.kind === "agents") && !this.busyAt(ctx.on)
-      ? secondary(`update-${item.key}`, "Update", t, (_e, cx) => { cx.stop_propagation(); request({ op: "update", on: ctx.on, project: this.project, updates: [{ kind: item.kind, scope: item.scope, name: item.update, label: item.label }] }); }, { h: 24, px: 9, size: S().label })
+      ? secondary(`update-${item.key}`, "Update", t, (_e, cx) => { cx.stop_propagation(); this.openUpdate(ctx, [{ kind: item.kind, scope: item.scope, name: item.update, label: item.label }], `Update “${item.label}”?`); }, { h: 24, px: 9, size: S().label })
       : null;
     return line(t, `row-${item.key}`, dot(color, 8, item.state === "missing" || item.state === "off"), item.notice ? item.reason || item.label : item.label,
       [item.notice ? null : item.root, rowState(item, showScope)].filter(Boolean).join(" · "), () => this.openPreview(item, ctx), update, item.state === "off");
@@ -687,7 +687,12 @@ export default class Skillshare extends View {
       if (i.kind !== "skills" && i.kind !== "agents") continue;
       if (!seen.has(k)) { seen.add(k); updates.push({ kind: i.kind, scope: i.scope, all: true }); }
     }
-    request({ op: "update", on: ctx.on, project: this.project, updates });
+    this.openUpdate(ctx, updates, "Update everything available?");
+  }
+
+  // Update asks first, so the audit can be skipped for a source you trust.
+  openUpdate(ctx, updates, title) {
+    openDialog({ width: 460, height: 260, props: { role: "update", on: ctx.on, project: this.project, updates, title } });
   }
 
   openInstall(ctx) {
@@ -1104,6 +1109,16 @@ export default class Skillshare extends View {
       return dialogFrame(t, "upgrade", this.handle, `Update skillshare on ${p.label}?`,
         [note(t, `Replaces skillshare v${String(p.from ?? "?").replace(/^v/, "")} with v${String(p.to).replace(/^v/, "")} on ${p.label} (skillshare upgrade --cli).`, t.foreground)],
         [dialogButton("cancel", "Cancel", t, close), dialogButton("go", "Update", t, go, "primary")], close, go);
+    }
+    if (p.role === "update") {
+      const updates = p.updates ?? [], all = updates.some((u) => u.all);
+      const go = (skipAudit) => () => { request({ op: "update", on: p.on, project: p.project, updates, skipAudit }); close(); };
+      const what = all ? `Updates every ${updates.map((u) => `${u.kind === "agents" ? "agent" : "skill"} (${u.scope})`).join(" and ")} that has an update` : "Reinstalls it from its source";
+      return dialogFrame(t, "update", this.handle, p.title ?? "Update?",
+        [note(t, `${what}. skillshare audits the update first and stops it on findings.`, t.foreground),
+          note(t, "Update without audit skips that check. Use it only for sources you trust.")],
+        [dialogButton("cancel", "Cancel", t, close), dialogButton("skip", "Update without audit", t, go(true)), dialogButton("go", "Update", t, go(false), "primary")],
+        close, go(false), { sub: p.on ? `on ${p.on}` : null });
     }
     if (p.role === "panelupdate") {
       const go = () => { request({ op: "panel", on: EVERY, from: p.from, to: p.to }); close(); };

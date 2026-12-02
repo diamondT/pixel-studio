@@ -44,13 +44,14 @@ const OPS = {
 
   async update(req, { job, step }) {
     let updated = 0;
+    const noAudit = req.skipAudit ? " (no audit)" : "";
     for (const u of req.updates) {
-      step(u.all ? `Updating all ${u.kind === "agents" ? "agents" : "skills"} (${u.scope})…` : `Updating ${u.label}…`);
-      const args = ["update", ...(u.kind === "agents" ? ["agents"] : []), ...(u.all ? ["--all"] : [u.name]), "--json", flag(u.scope)];
+      step(u.all ? `Updating all ${u.kind === "agents" ? "agents" : "skills"} (${u.scope})${noAudit}…` : `Updating ${u.label}${noAudit}…`);
+      const args = ["update", ...(u.kind === "agents" ? ["agents"] : []), ...(u.all ? ["--all"] : [u.name]), "--json", ...(req.skipAudit ? ["--skip-audit"] : []), flag(u.scope)];
       const r = await job(args, at(req, u.scope));
       const j = parseJSON(r.stdout);
       const blocked = (j?.items ?? []).filter((i) => i.status === "security_blocked").map((i) => i.name);
-      if (blocked.length) return error(`Audit blocked ${blocked.join(", ")}. Ask an agent to audit it before updating.`);
+      if (blocked.length) return error(`Audit blocked ${blocked.join(", ")}. Ask an agent to audit it, or update it without audit.`);
       if (r.code !== 0 && !j) return error(failure(r, "skillshare update"));
       const failed = [...(j?.items ?? []), ...(j?.agents ?? [])].filter((i) => i.status === "failed");
       if (failed.length) return error(`Could not update ${failed.map((i) => i.name).join(", ")}: ${failed[0].error ?? failed[0].message ?? "see skillshare update"}`);
