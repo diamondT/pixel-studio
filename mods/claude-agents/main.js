@@ -180,10 +180,15 @@ export default class ClaudeAgents extends View {
   }
 
   header(t, runs) {
-    return h_flex().h(41).flex_none().pl(16).pr(12).items_center().justify_between().gap(8)
+    return h_flex().h(41).flex_none().pl(16).pr(8).items_center().justify_between().gap(8)
       .font_family(PIXEL).text_size(12).text_color(t.dim).border_b(1).border_color(t.border)
       .child(h_flex().gap(7).flex_none().child(div().text_color(t.input).child("▒▒")).child("AGENTS"))
-      .child(h_flex().gap(8).min_w(0).overflow_hidden().children(counts(runs).map((c) => div().flex_none().text_color(c.color).child(c.text))));
+      .child(h_flex().gap(8).min_w(0).items_center()
+        .child(h_flex().gap(8).min_w(0).overflow_hidden().children(counts(runs).map((c) => div().flex_none().text_color(c.color).child(c.text))))
+        // as skillshare's ×: hides the panel; the toggle then hides side-panels if both are hidden
+        .child(h_flex().id("close").size(26).flex_none().justify_center().items_center().rounded(6).cursor_pointer().hover((s) => s.bg(t.hover))
+          .on_mouse_down("left", stop).on_click(() => run("layout.hide", { id: PANEL }))
+          .child(svg("mods/claude-agents/close.svg").size(14).flex_none().text_color(t.dim))));
   }
 
   // whose agents these are: the tab and folder of the Claude terminal, its address
